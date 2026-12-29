@@ -23,7 +23,7 @@ from flask_bootstrap import Bootstrap
 VERIFY_TOKEN = 'TUSUR-EFIMOV-20261215-4469FA1E'
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'super-secret-key'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'super-secret-key')
 
 bootstrap = Bootstrap(app)
 
@@ -36,10 +36,12 @@ def normalize_html(html: str) -> str:
 
 # Очистка папки static
 def cleanup_static_files():
+    static_dir = os.path.join(app.root_path, 'static')
+    os.makedirs(static_dir, exist_ok=True)
+
     patterns = ['orig_*.png', 'noisy_*.png', 'hist_orig_*.png', 'hist_noisy_*.png']
     for pattern in patterns:
-        # Собираем пути ко всем старым файлам
-        file_paths = glob.glob(os.path.join(app.root_path, 'static', pattern))
+        file_paths = glob.glob(os.path.join(static_dir, pattern))
         for file_path in file_paths:
             try:
                 os.remove(file_path)
